@@ -1,15 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《高等数学A(上)》完整考点精讲与动态复习手册</title>
+  <script>
+    (function () {
+      var theme = 'light';
+      try {
+        var saved = localStorage.getItem('calca1_theme_v1');
+        if (saved === 'dark' || saved === 'light') {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      } catch (e) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
   <div class="layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar-nav" aria-label="章节与考点目录">
       <div class="sidebar-head">
         <span class="badge-course">高等数学 A(上) · 动态精讲</span>
         <h1>高数A(上) 完整复习手册</h1>
@@ -24,17 +42,20 @@
       </div>
       <nav class="toc-scroll" id="toc-scroll"></nav>
     </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 
     <div class="main-wrap">
-      <header class="topbar">
+      <header class="topbar" id="topbar">
+        <button class="tool-btn mobile-toc-btn" id="btn-mobile-toc" type="button" aria-label="展开目录" aria-expanded="false" aria-controls="sidebar-nav">☰ 目录</button>
         <div class="search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon" aria-hidden="true">🔍</span>
           <input id="search-jump" type="search" autocomplete="off" placeholder="搜任意考点/公式并一键跳转（如：拐点、泰勒、变限、分部）..." />
-          <div class="search-dropdown" id="search-dropdown"></div>
+          <div class="search-dropdown" id="search-dropdown" role="listbox"></div>
         </div>
         <select class="jump-select" id="quick-jump" aria-label="快速跳转考点"></select>
-        <button class="tool-btn" id="btn-expand-all">📖 展开全部解析</button>
-        <button class="tool-btn" id="btn-must-only">🔥 仅看必考/重难点</button>
+        <button class="tool-btn" id="btn-expand-all" type="button">📖 展开全部解析</button>
+        <button class="tool-btn" id="btn-must-only" type="button">🔥 仅看必考/重难点</button>
+        <button class="tool-btn theme-btn" id="btn-theme" type="button" aria-label="切换夜间护眼主题">🌙 夜间护眼</button>
       </header>
 
       <main class="book-container" id="book-container"></main>
@@ -42,11 +63,11 @@
   </div>
 
   <div class="float-nav" aria-label="快捷跳转">
-    <button id="btn-prev-kp">↑ 上一考点</button>
-    <button id="btn-next-kp">↓ 下一考点</button>
-    <button id="btn-go-exam">🎯 期末题型</button>
-    <button id="btn-go-mock">📝 模拟卷</button>
-    <button id="btn-go-top">⬆ 顶部</button>
+    <button id="btn-prev-kp" type="button">↑ 上一考点</button>
+    <button id="btn-next-kp" type="button">↓ 下一考点</button>
+    <button id="btn-go-exam" type="button">🎯 期末题型</button>
+    <button id="btn-go-mock" type="button">📝 模拟卷</button>
+    <button id="btn-go-top" type="button">⬆ 顶部</button>
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>

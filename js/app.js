@@ -1,14 +1,72 @@
-// 讲义式单页复习站主控制器：完整文字渲染 + 10 个就地内嵌动画 + 全站跳转/目录跟随/搜索直跳
+// 讲义式单页复习站主控制器：完整文字渲染 + 11 个就地内嵌动画 + 主题切换 + 全站跳转/目录跟随/搜索直跳
 (function () {
   const STORE_MASTER = 'calca1_handbook_master_v2';
   const STORE_HW = 'calca1_handbook_hw_v2';
+  const STORE_THEME = 'calca1_theme_v1';
 
-  const mastered = new Set(JSON.parse(localStorage.getItem(STORE_MASTER) || '[]'));
-  const hwDone = new Set(JSON.parse(localStorage.getItem(STORE_HW) || '[]'));
+  function safeGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      // Ignore storage quota/restriction errors (e.g., restricted file:/// contexts)
+    }
+  }
+
+  function safeParseArray(raw) {
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function highlightMatch(text, query) {
+    const raw = String(text || '');
+    const q = String(query || '').trim();
+    if (!q) return escapeHtml(raw);
+    const lowerRaw = raw.toLowerCase();
+    const lowerQ = q.toLowerCase();
+    let out = '';
+    let idx = 0;
+    while (idx < raw.length) {
+      const found = lowerRaw.indexOf(lowerQ, idx);
+      if (found === -1) {
+        out += escapeHtml(raw.slice(idx));
+        break;
+      }
+      out += escapeHtml(raw.slice(idx, found));
+      out += `<mark class="search-hl">${escapeHtml(raw.slice(found, found + q.length))}</mark>`;
+      idx = found + q.length;
+    }
+    return out;
+  }
+
+  const mastered = new Set(safeParseArray(safeGet(STORE_MASTER)));
+  const hwDone = new Set(safeParseArray(safeGet(STORE_HW)));
   let allExpanded = false;
   let mustOnly = false;
   let maskOn = false;
   let flatPoints = [];
+  let lastActiveTocId = null;
 
   function collectPoints() {
     flatPoints = [];
@@ -22,16 +80,37 @@
   }
 
   function saveMastered() {
-    localStorage.setItem(STORE_MASTER, JSON.stringify([...mastered]));
+    safeSet(STORE_MASTER, JSON.stringify([...mastered]));
     updateProgress();
   }
 
   function updateProgress() {
     const total = flatPoints.length;
-    const done = mastered.size;
+    const done = flatPoints.filter(p => mastered.has(p.id)).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
-    document.getElementById('prog-text').textContent = `${done} / ${total} (${pct}%)`;
-    document.getElementById('prog-fill').style.width = `${pct}%`;
+    const progText = document.getElementById('prog-text');
+    const progFill = document.getElementById('prog-fill');
+    if (progText) progText.textContent = `${done} / ${total} (${pct}%)`;
+    if (progFill) progFill.style.width = `${pct}%`;
+
+    // Live chapter mastery tally badges in sidebar
+    if (window.FULL_BOOK) {
+      window.FULL_BOOK.forEach(ch => {
+        let chTotal = 0;
+        let chDone = 0;
+        ch.sections.forEach(sec => {
+          sec.points.forEach(pt => {
+            chTotal++;
+            if (mastered.has(pt.id)) chDone++;
+          });
+        });
+        const tallyEl = document.querySelector(`[data-ch-tally="${ch.id}"]`);
+        if (tallyEl) {
+          tallyEl.textContent = `${chDone}/${chTotal}`;
+          tallyEl.classList.toggle('all-done', chTotal > 0 && chDone === chTotal);
+        }
+      });
+    }
   }
 
   function renderMath(el) {
@@ -46,9 +125,28 @@
     }
   }
 
+  function closeMobileDrawer() {
+    const sidebar = document.getElementById('sidebar-nav');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const btn = document.getElementById('btn-mobile-toc');
+    if (sidebar) sidebar.classList.remove('mobile-open');
+    if (backdrop) backdrop.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function openMobileDrawer() {
+    const sidebar = document.getElementById('sidebar-nav');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const btn = document.getElementById('btn-mobile-toc');
+    if (sidebar) sidebar.classList.add('mobile-open');
+    if (backdrop) backdrop.classList.add('open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
   function jumpToId(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    closeMobileDrawer();
     // If hidden by mustOnly filter, temporarily turn off filter so jump always succeeds
     if (el.classList.contains('dim-hidden')) {
       mustOnly = false;
@@ -63,14 +161,24 @@
   }
 
   function setActiveToc(id) {
+    const changed = lastActiveTocId !== id;
+    lastActiveTocId = id;
+    let activeKpEl = null;
     document.querySelectorAll('.toc-kp, .toc-anchor').forEach(a => {
       const match = a.dataset.target === id;
       a.classList.toggle('active', match);
       if (match) {
+        activeKpEl = a;
         const chWrap = a.closest('.toc-ch');
         if (chWrap) chWrap.classList.remove('collapsed');
       }
     });
+    if (changed && activeKpEl && typeof activeKpEl.scrollIntoView === 'function') {
+      const sidebar = document.getElementById('sidebar-nav');
+      if (!sidebar || window.innerWidth > 960 || sidebar.classList.contains('mobile-open')) {
+        activeKpEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
   }
 
   function lvlClass(lv) {
@@ -85,21 +193,30 @@
     const sel = document.getElementById('quick-jump');
 
     let tocHtml = `
-      <a class="toc-anchor" data-target="sec-exam-map">🎯 期末重难点 &amp; 十大必考题型</a>
+      <a class="toc-anchor" data-target="sec-exam-map">🎯 期末重难点 &amp; 十二大必考题型</a>
       <a class="toc-anchor" data-target="sec-mock">📝 100分随机模拟卷 · 错题本</a>
     `;
     let optHtml = `
       <option value="">⚡ 快速跳转任意考点...</option>
-      <option value="sec-exam-map">🎯 期末重难点 &amp; 十大必考题型</option>
+      <option value="sec-exam-map">🎯 期末重难点 &amp; 十二大必考题型</option>
       <option value="sec-mock">📝 100分随机模拟卷 · 错题本</option>
     `;
 
     window.FULL_BOOK.forEach(ch => {
+      let chCount = 0;
+      let chDone = 0;
+      ch.sections.forEach(s => s.points.forEach(pt => {
+        chCount++;
+        if (mastered.has(pt.id)) chDone++;
+      }));
       tocHtml += `
         <div class="toc-ch" id="toc-${ch.id}">
-          <button class="toc-ch-btn" data-toggle-ch="${ch.id}">
-            <span>${ch.code} ${ch.title.replace(/^第 \d 章 /, '')}</span>
-            <span style="font-size:11px;color:#64748b">▾</span>
+          <button class="toc-ch-btn" type="button" data-toggle-ch="${ch.id}">
+            <span class="toc-ch-title">${ch.code} ${ch.title.replace(/^第 \d 章 /, '')}</span>
+            <span class="toc-ch-meta">
+              <span class="toc-ch-tally ${chCount > 0 && chDone === chCount ? 'all-done' : ''}" data-ch-tally="${ch.id}">${chDone}/${chCount}</span>
+              <span class="toc-ch-arrow" aria-hidden="true">▾</span>
+            </span>
           </button>
           <div class="toc-ch-list">
       `;
@@ -123,16 +240,16 @@
     });
 
     tocHtml += `
-      <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
+      <div class="toc-footer-links">
         <a class="toc-anchor" data-target="sec-formulas">📐 考前全公式默写卡</a>
-        <a class="toc-anchor" data-target="sec-homework">✅ 全 22 讲必刷作业题单</a>
-        <a class="toc-anchor" data-target="sec-future">📌 后续待补：CH5.3–CH6</a>
+        <a class="toc-anchor" data-target="sec-homework">✅ 全 25 讲必刷作业题单</a>
+        <a class="toc-anchor" data-target="sec-future">📌 后续扩展：CH6 常微分方程</a>
       </div>
     `;
     optHtml += `
       <optgroup label="考前附表">
         <option value="sec-formulas">📐 考前全公式默写卡</option>
-        <option value="sec-homework">✅ 全 22 讲必刷作业题单</option>
+        <option value="sec-homework">✅ 全 25 讲必刷作业题单</option>
       </optgroup>
     `;
 
@@ -141,7 +258,8 @@
 
     toc.querySelectorAll('[data-toggle-ch]').forEach(btn => {
       btn.onclick = () => {
-        document.getElementById('toc-' + btn.dataset.toggleCh).classList.toggle('collapsed');
+        const wrap = document.getElementById('toc-' + btn.dataset.toggleCh);
+        if (wrap) wrap.classList.toggle('collapsed');
       };
     });
     toc.querySelectorAll('[data-target]').forEach(link => {
@@ -164,11 +282,17 @@
       <div class="hero" id="top-anchor">
         <h2>📘 《高等数学A(上)》完整考点精讲与期末复习手册</h2>
         <p>系统梳理微积分上册全部 25 讲核心内容（CH1.1 – CH5.5 全五章 + 期中高频错题精讲）：<b>全部 48 个知识点按章完整文字讲透</b>，每个考点正下方直接配齐<b>易错点 + 典型例题 + 11 个就地交互动态图解</b>，配合左侧目录与搜索随时秒跳！</p>
+        <div class="hero-chips">
+          <span class="hero-chip">48 考点全覆盖</span>
+          <span class="hero-chip">11 交互图解</span>
+          <span class="hero-chip">12 必考题型</span>
+          <span class="hero-chip">60 模拟题库</span>
+        </div>
       </div>
 
       <div class="rules-strip">
         <div class="rule-mini"><strong>🚨 头号防反：凹凸性国际口径</strong>$f''(x)&gt;0$ 叫<b>下凸 (Convex)</b>，$f''(x)&lt;0$ 叫<b>上凸 (Concave)</b>，与部分中文教材相反！</div>
-        <div class="rule-mini"><strong>📂 3.6 藏在 3.5 · 5.4 含柱壳法</strong>渐近线作图在 3.5.1；5.4 重点考圆盘/垫圈与<b>柱壳法 $2\pi\int xf(x)dx$</b>。</div>
+        <div class="rule-mini"><strong>📂 3.6 藏在 3.5 · 5.4 含柱壳法</strong>渐近线作图在 3.5.1；5.4 重点考圆盘/垫圈与<b>柱壳法 $2\\pi\\int xf(x)dx$</b>。</div>
         <div class="rule-mini"><strong>📐 大 O 与数集记号约定</strong>$O(\\beta)$ 专指<b>同阶无穷小</b>；$\\mathbb{N}=\\{0,1,2,\\dots\\}$ 含 0。</div>
         <div class="rule-mini"><strong>⏱️ 免考省时边界</strong>未讲：一致连续、Stolz、Darboux、欧拉代换、旋转体侧面积、全部物理应用、反常积分比较判别法。</div>
       </div>
@@ -186,8 +310,8 @@
             </div>
             <div class="exam-kp-desc">${ex.keyPoint}</div>
             <div class="jump-chips">
-              <span style="font-size:12px;color:#64748b;font-weight:700">直达考点：</span>
-              ${ex.jumpTo.map(j => `<button class="jump-chip" data-jump="${j.id}">→ ${j.label}</button>`).join('')}
+              <span class="jump-chips-label">直达考点：</span>
+              ${ex.jumpTo.map(j => `<button class="jump-chip" type="button" data-jump="${j.id}">→ ${j.label}</button>`).join('')}
             </div>
           </div>
         `).join('')}
@@ -197,7 +321,7 @@
     // All 5 Chapters continuous textbook flow
     window.FULL_BOOK.forEach(ch => {
       html += `
-        <div class="chapter-banner" id="${ch.id}">
+        <div class="chapter-banner" id="${ch.id}" data-ch="${ch.id}">
           <h2>${ch.title} <span class="ch-en">${ch.enTitle}</span></h2>
           <p>${ch.intro}</p>
         </div>
@@ -214,7 +338,7 @@
                   <h3 class="kp-title">${pt.title}</h3>
                   <span class="lvl-badge ${lvlClass(pt.level)}">${pt.level}</span>
                 </div>
-                <button class="master-btn ${isDone ? 'done' : ''}" data-master="${pt.id}">
+                <button class="master-btn ${isDone ? 'done' : ''}" type="button" data-master="${pt.id}">
                   ${isDone ? '✓ 已掌握' : '○ 标记掌握'}
                 </button>
               </div>
@@ -229,11 +353,11 @@
               </div>
 
               <div class="kp-examples">
-                <span class="sub-label" style="color:#065f46">📝 典型例题与完整解析：</span>
+                <span class="sub-label">📝 典型例题与完整解析：</span>
                 ${pt.examples.map((ex, idx) => `
                   <div class="ex-item">
                     <div class="ex-q">${ex.q}</div>
-                    <button class="ex-toggle" data-ex="${pt.id}-${idx}">👁 查看分步解析</button>
+                    <button class="ex-toggle" type="button" data-ex="${pt.id}-${idx}">👁 查看分步解析</button>
                     <div class="ex-ans" id="ans-${pt.id}-${idx}">${ex.a}</div>
                   </div>
                 `).join('')}
@@ -248,7 +372,7 @@
     html += `
       <div class="block-title" id="sec-formulas">
         <span>📐 考前全公式速查卡</span>
-        <button class="tool-btn" id="btn-mask">🙈 开启默写遮罩（点击公式翻开核对）</button>
+        <button class="tool-btn" type="button" id="btn-mask">🙈 开启默写遮罩（点击公式翻开核对）</button>
       </div>
       <div id="formula-wrap">
         ${window.FORMULA_CARDS.map(g => `
@@ -272,10 +396,10 @@
         <tbody>
           ${window.HOMEWORK_LIST.map(r => `
             <tr>
-              <td><input type="checkbox" data-hw="${r.ch}" ${hwDone.has(r.ch)?'checked':''} style="width:17px;height:17px;accent-color:#059669;cursor:pointer"></td>
-              <td><button class="jump-chip" data-jump="${r.jump}">${r.ch} →</button></td>
-              <td style="color:#b45309;font-weight:600">${r.hot}</td>
-              <td style="font-family:Consolas,monospace;font-size:12.2px">${r.hw}</td>
+              <td><input type="checkbox" class="hw-check" data-hw="${r.ch}" ${hwDone.has(r.ch) ? 'checked' : ''} aria-label="完成 ${r.ch} 练习"></td>
+              <td><button class="jump-chip" type="button" data-jump="${r.jump}">${r.ch} →</button></td>
+              <td class="hw-hot">${r.hot}</td>
+              <td class="hw-num">${r.hw}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -286,7 +410,7 @@
       </div>
       <div id="mock-exam-mount"></div>
 
-      <div class="chapter-banner" id="sec-future" style="background:linear-gradient(135deg,#334155,#475569);margin-top:30px">
+      <div class="chapter-banner future-banner" id="sec-future">
         <h2>📌 后续新章节扩展槽位（持续更新追加）</h2>
         <p>CH6.1–6.7 常微分方程（基本概念、一阶方程、可降阶高阶方程、高阶线性与常系数微分方程、应用）。</p>
       </div>
@@ -294,9 +418,11 @@
 
     root.innerHTML = html;
 
-    // Mount all 10 inline animations directly inside their 考点 cards!
+    // Mount all 11 inline animations directly inside their 考点 cards
     root.querySelectorAll('.js-lab-host').forEach(host => {
-      window.InlineLabs.mount(host, host.dataset.lab);
+      if (window.InlineLabs && typeof window.InlineLabs.mount === 'function') {
+        window.InlineLabs.mount(host, host.dataset.lab);
+      }
     });
 
     // Bind Jump Chips
@@ -312,13 +438,15 @@
         const tocMark = document.querySelector(`[data-toc-done="${id}"]`);
         if (mastered.has(id)) {
           mastered.delete(id);
-          btn.classList.remove('done'); btn.textContent = '○ 标记掌握';
-          card.classList.remove('mastered');
+          btn.classList.remove('done');
+          btn.textContent = '○ 标记掌握';
+          if (card) card.classList.remove('mastered');
           if (tocMark) tocMark.textContent = '';
         } else {
           mastered.add(id);
-          btn.classList.add('done'); btn.textContent = '✓ 已掌握';
-          card.classList.add('mastered');
+          btn.classList.add('done');
+          btn.textContent = '✓ 已掌握';
+          if (card) card.classList.add('mastered');
           if (tocMark) tocMark.textContent = '✓';
         }
         saveMastered();
@@ -329,6 +457,7 @@
     root.querySelectorAll('[data-ex]').forEach(btn => {
       btn.onclick = () => {
         const panel = document.getElementById('ans-' + btn.dataset.ex);
+        if (!panel) return;
         const open = panel.classList.toggle('open');
         btn.textContent = open ? '🙈 收起解析' : '👁 查看分步解析';
       };
@@ -337,28 +466,30 @@
     // Bind Formula Mask
     const btnMask = document.getElementById('btn-mask');
     const fWrap = document.getElementById('formula-wrap');
-    btnMask.onclick = () => {
-      maskOn = !maskOn;
-      fWrap.classList.toggle('mask-on', maskOn);
-      btnMask.classList.toggle('active', maskOn);
-      btnMask.textContent = maskOn ? '👁 关闭默写遮罩（全部显示）' : '🙈 开启默写遮罩（点击公式翻开核对）';
-    };
-    fWrap.querySelectorAll('.formula-item').forEach(it => {
-      it.onclick = () => {
-        const r = it.querySelector('.formula-r');
-        if (r) r.classList.toggle('revealed');
+    if (btnMask && fWrap) {
+      btnMask.onclick = () => {
+        maskOn = !maskOn;
+        fWrap.classList.toggle('mask-on', maskOn);
+        btnMask.classList.toggle('active', maskOn);
+        btnMask.textContent = maskOn ? '👁 关闭默写遮罩（全部显示）' : '🙈 开启默写遮罩（点击公式翻开核对）';
       };
-    });
+      fWrap.querySelectorAll('.formula-item').forEach(it => {
+        it.onclick = () => {
+          const r = it.querySelector('.formula-r');
+          if (r) r.classList.toggle('revealed');
+        };
+      });
+    }
 
     // Bind Homework Checkboxes
     root.querySelectorAll('[data-hw]').forEach(cb => {
       cb.onchange = () => {
         if (cb.checked) hwDone.add(cb.dataset.hw); else hwDone.delete(cb.dataset.hw);
-        localStorage.setItem(STORE_HW, JSON.stringify([...hwDone]));
+        safeSet(STORE_HW, JSON.stringify([...hwDone]));
       };
     });
 
-    // Render KaTeX across entire handbook!
+    // Render KaTeX across entire handbook
     renderMath(root);
 
     // Mount 100-point Random Mock Exam + Wrong Book
@@ -370,71 +501,207 @@
 
   function applyMustFilter() {
     const btn = document.getElementById('btn-must-only');
-    btn.classList.toggle('active', mustOnly);
-    btn.textContent = mustOnly ? '🔥 仅看必考/重难点（已开）' : '🔥 仅看必考/重难点';
+    if (btn) {
+      btn.classList.toggle('active', mustOnly);
+      btn.textContent = mustOnly ? '🔥 仅看必考/重难点（已开）' : '🔥 仅看必考/重难点';
+    }
     document.querySelectorAll('.kp-card').forEach(card => {
       const lv = card.dataset.level;
       const keep = !mustOnly || lv === '必考' || lv === '重难点';
       card.classList.toggle('dim-hidden', !keep);
     });
+    window.dispatchEvent(new CustomEvent('calca1:layoutchange'));
+  }
+
+  function syncThemeBtn(theme) {
+    const btn = document.getElementById('btn-theme');
+    if (!btn) return;
+    if (theme === 'dark') {
+      btn.textContent = '☀️ 纸墨日间';
+      btn.setAttribute('aria-label', '切换纸墨日间主题');
+      btn.classList.add('active');
+    } else {
+      btn.textContent = '🌙 夜间护眼';
+      btn.setAttribute('aria-label', '切换夜间护眼主题');
+      btn.classList.remove('active');
+    }
+  }
+
+  function initThemeToggle() {
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    syncThemeBtn(current);
+    const btn = document.getElementById('btn-theme');
+    if (!btn) return;
+    btn.onclick = () => {
+      const prev = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = prev === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      safeSet(STORE_THEME, next);
+      syncThemeBtn(next);
+      window.dispatchEvent(new CustomEvent('calca1:themechange', { detail: { theme: next } }));
+    };
+  }
+
+  function initTopbarObserver() {
+    const topbar = document.getElementById('topbar');
+    if (!topbar) return;
+    const measure = () => {
+      const h = Math.ceil(topbar.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(measure);
+      ro.observe(topbar);
+    }
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+  }
+
+  function initMobileDrawer() {
+    const btn = document.getElementById('btn-mobile-toc');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const sidebar = document.getElementById('sidebar-nav');
+    if (btn && sidebar) {
+      btn.onclick = () => {
+        if (sidebar.classList.contains('mobile-open')) {
+          closeMobileDrawer();
+        } else {
+          openMobileDrawer();
+        }
+      };
+    }
+    if (backdrop) {
+      backdrop.onclick = closeMobileDrawer;
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMobileDrawer();
+    });
   }
 
   function initControls() {
+    initThemeToggle();
+    initTopbarObserver();
+    initMobileDrawer();
+
     // Expand/Collapse all example answers
     const btnExp = document.getElementById('btn-expand-all');
-    btnExp.onclick = () => {
-      allExpanded = !allExpanded;
-      btnExp.classList.toggle('active', allExpanded);
-      btnExp.textContent = allExpanded ? '🙈 收起全部解析' : '📖 展开全部解析';
-      document.querySelectorAll('.ex-ans').forEach(p => p.classList.toggle('open', allExpanded));
-      document.querySelectorAll('.ex-toggle').forEach(b => b.textContent = allExpanded ? '🙈 收起解析' : '👁 查看分步解析');
-    };
+    if (btnExp) {
+      btnExp.onclick = () => {
+        allExpanded = !allExpanded;
+        btnExp.classList.toggle('active', allExpanded);
+        btnExp.textContent = allExpanded ? '🙈 收起全部解析' : '📖 展开全部解析';
+        document.querySelectorAll('.ex-ans').forEach(p => p.classList.toggle('open', allExpanded));
+        document.querySelectorAll('.ex-toggle').forEach(b => b.textContent = allExpanded ? '🙈 收起解析' : '👁 查看分步解析');
+      };
+    }
 
     // Must-only filter
-    document.getElementById('btn-must-only').onclick = () => {
-      mustOnly = !mustOnly;
-      applyMustFilter();
-    };
+    const btnMust = document.getElementById('btn-must-only');
+    if (btnMust) {
+      btnMust.onclick = () => {
+        mustOnly = !mustOnly;
+        applyMustFilter();
+      };
+    }
 
-    // Instant Search-to-Jump Dropdown
+    // Instant Search-to-Jump Dropdown with HTML Escaping & Arrow-Key Navigation
     const inp = document.getElementById('search-jump');
     const dd = document.getElementById('search-dropdown');
-    inp.addEventListener('input', () => {
-      const q = inp.value.trim().toLowerCase();
-      if (!q) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
-      const hits = flatPoints.filter(p =>
-        (p.code + ' ' + p.title + ' ' + p.text + ' ' + p.pitfalls.join(' ') + ' ' + p.examples.map(e => e.q).join(' ')).toLowerCase().includes(q)
-      ).slice(0, 12);
-      if (!hits.length) {
-        dd.innerHTML = `<div class="search-item"><div class="search-item-meta">没找到 “${inp.value}”，换个词试试（如：拐点、泰勒、分部、变限、洛必达）</div></div>`;
-      } else {
-        dd.innerHTML = hits.map(h => `
-          <button class="search-item" data-hit="${h.id}">
-            <div class="search-item-title">${h.code} ${h.title} ${h.labId ? '🎬' : ''}</div>
-            <div class="search-item-meta">${h.chCode} · ${h.secTitle} · [${h.level}]</div>
-          </button>
-        `).join('');
-        dd.querySelectorAll('[data-hit]').forEach(b => {
-          b.onclick = () => {
-            dd.classList.remove('open');
-            inp.value = '';
-            jumpToId(b.dataset.hit);
-          };
-        });
-      }
-      dd.classList.add('open');
-    });
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.search-wrap')) dd.classList.remove('open');
-    });
+    let activeHitIdx = -1;
 
-    // Floating Prev / Next / Exam / Top buttons
+    function updateSearchHighlight() {
+      const items = [...dd.querySelectorAll('.search-item[data-hit]')];
+      items.forEach((el, idx) => {
+        const isAct = idx === activeHitIdx;
+        el.classList.toggle('is-active', isAct);
+        if (isAct) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function selectSearchItem(btn) {
+      if (!btn || !btn.dataset.hit) return;
+      dd.classList.remove('open');
+      inp.value = '';
+      activeHitIdx = -1;
+      jumpToId(btn.dataset.hit);
+    }
+
+    if (inp && dd) {
+      inp.addEventListener('input', () => {
+        const rawQuery = inp.value.trim();
+        const q = rawQuery.toLowerCase();
+        activeHitIdx = -1;
+        if (!q) {
+          dd.classList.remove('open');
+          dd.innerHTML = '';
+          return;
+        }
+        const hits = flatPoints.filter(p =>
+          (p.code + ' ' + p.title + ' ' + p.text + ' ' + p.pitfalls.join(' ') + ' ' + p.examples.map(e => e.q).join(' ')).toLowerCase().includes(q)
+        ).slice(0, 12);
+        if (!hits.length) {
+          dd.innerHTML = `<div class="search-item"><div class="search-item-meta">没找到 “${escapeHtml(rawQuery)}”，换个词试试（如：拐点、泰勒、分部、变限、洛必达）</div></div>`;
+        } else {
+          dd.innerHTML = hits.map(h => `
+            <button class="search-item" type="button" role="option" data-hit="${escapeHtml(h.id)}">
+              <div class="search-item-title">${highlightMatch(`${h.code} ${h.title}`, rawQuery)} ${h.labId ? '🎬' : ''}</div>
+              <div class="search-item-meta">${escapeHtml(h.chCode)} · ${escapeHtml(h.secTitle)} · [${escapeHtml(h.level)}]</div>
+            </button>
+          `).join('');
+          dd.querySelectorAll('[data-hit]').forEach(b => {
+            b.onclick = () => selectSearchItem(b);
+          });
+        }
+        dd.classList.add('open');
+      });
+
+      inp.addEventListener('keydown', e => {
+        if (!dd.classList.contains('open')) return;
+        const items = [...dd.querySelectorAll('.search-item[data-hit]')];
+        if (e.key === 'Escape') {
+          dd.classList.remove('open');
+          activeHitIdx = -1;
+          return;
+        }
+        if (!items.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeHitIdx = (activeHitIdx + 1) % items.length;
+          updateSearchHighlight();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeHitIdx = activeHitIdx <= 0 ? items.length - 1 : activeHitIdx - 1;
+          updateSearchHighlight();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const chosen = items[activeHitIdx >= 0 ? activeHitIdx : 0];
+          selectSearchItem(chosen);
+        }
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.search-wrap')) {
+          dd.classList.remove('open');
+          activeHitIdx = -1;
+        }
+      });
+    }
+
+    // Floating Prev / Next / Exam / Mock / Top buttons
+    function getTopLine(offset) {
+      const topbar = document.getElementById('topbar');
+      const h = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 64;
+      return h + offset;
+    }
     function visibleIds() {
       return [...document.querySelectorAll('.kp-card:not(.dim-hidden)')].map(el => el.id);
     }
     function currentPointIndex(ids) {
       let cur = 0;
-      const topLine = 110;
+      const topLine = getTopLine(46);
       ids.forEach((id, i) => {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= topLine) cur = i;
@@ -463,9 +730,10 @@
       ticking = true;
       requestAnimationFrame(() => {
         let activeId = targets[0];
+        const spyLine = getTopLine(64);
         for (const id of targets) {
           const el = document.getElementById(id);
-          if (el && !el.classList.contains('dim-hidden') && el.getBoundingClientRect().top <= 130) {
+          if (el && !el.classList.contains('dim-hidden') && el.getBoundingClientRect().top <= spyLine) {
             activeId = id;
           }
         }
@@ -482,9 +750,14 @@
     updateProgress();
     initControls();
 
-    // Support direct deep-links like index.html#kp-3-5-1 or http://127.0.0.1:8765/#sec-exam-map
+    // Support direct deep-links like index.html#kp-3-5-1 or #sec-exam-map
     function handleHash() {
-      const hash = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
+      let hash = '';
+      try {
+        hash = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
+      } catch (e) {
+        hash = (window.location.hash || '').replace(/^#/, '');
+      }
       if (hash && document.getElementById(hash)) {
         setTimeout(() => jumpToId(hash), 80);
       }

@@ -1,7 +1,18 @@
 // 100 分随机模拟卷组卷 + 智能自动判分 + 持久化错题本引擎（60 题库 · 一键跳回原考点）
 window.MockExamEngine = (function () {
   const STORE_WRONG = 'calca1_wrong_book_v1';
-  let wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_WRONG) || '[]'));
+
+  function loadWrongSet() {
+    try {
+      const raw = localStorage.getItem(STORE_WRONG);
+      const parsed = JSON.parse(raw || '[]');
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  let wrongSet = loadWrongSet();
 
   let currentMode = 'full'; // full | ch1..ch5 | wrong
   let paper = { single: [], fill: [], essay: [] };
@@ -15,7 +26,11 @@ window.MockExamEngine = (function () {
   let onMathCb = null;
 
   function saveWrong() {
-    localStorage.setItem(STORE_WRONG, JSON.stringify([...wrongSet]));
+    try {
+      localStorage.setItem(STORE_WRONG, JSON.stringify([...wrongSet]));
+    } catch (e) {
+      // Ignore storage quota/restriction errors
+    }
   }
 
   function shuffle(arr) {
@@ -189,7 +204,7 @@ window.MockExamEngine = (function () {
                   let cls = picked === oi ? 'selected' : '';
                   if (graded && oi === it.ans) cls += ' opt-correct';
                   else if (graded && picked === oi && oi !== it.ans) cls += ' opt-wrong';
-                  return `<button class="mock-opt ${cls}" data-pick="${it.id}" data-oi="${oi}"><strong>${lbl}.</strong> <span>${op}</span></button>`;
+                  return `<button class="mock-opt ${cls}" type="button" data-pick="${it.id}" data-oi="${oi}"><span class="mock-opt-badge">${lbl}</span><span>${op}</span></button>`;
                 }).join('')}
               </div>
               ${graded ? `<div class="mock-exp"><strong>${isRight?'✅ 回答正确！':'❌ 回答错误，正确答案：' + ['A','B','C','D'][it.ans]}</strong><br>${it.explain}</div>` : ''}
@@ -236,11 +251,11 @@ window.MockExamEngine = (function () {
               </div>
               <div class="mock-q-text">${it.q}</div>
               <div class="mock-essay-bar">
-                <button class="ex-toggle" data-essay-ans="${it.id}">${(graded || openEssay[it.id]) ? '🙈 收起采分步骤' : '👁 查看标准采分步骤'}</button>
-                <span style="font-size:12px;color:#64748b;font-weight:700">自评打分：</span>
-                <button class="mode-btn ${sc===13?'active':''}" data-es="${it.id}" data-v="13">✓ 全对 (13分)</button>
-                <button class="mode-btn ${sc===7?'active':''}" data-es="${it.id}" data-v="7">◐ 对一半 (7分)</button>
-                <button class="mode-btn ${sc===0?'active':''}" data-es="${it.id}" data-v="0">✗ 不会 (0分·记错题)</button>
+                <button class="ex-toggle" type="button" data-essay-ans="${it.id}">${(graded || openEssay[it.id]) ? '🙈 收起采分步骤' : '👁 查看标准采分步骤'}</button>
+                <span class="mock-self-label">自评打分：</span>
+                <button class="mode-btn ${sc===13?'active':''}" type="button" data-es="${it.id}" data-v="13">✓ 全对 (13分)</button>
+                <button class="mode-btn ${sc===7?'active':''}" type="button" data-es="${it.id}" data-v="7">◐ 对一半 (7分)</button>
+                <button class="mode-btn ${sc===0?'active':''}" type="button" data-es="${it.id}" data-v="0">✗ 不会 (0分·记错题)</button>
               </div>
               <div class="ex-ans ${(graded || openEssay[it.id])?'open':''}" id="mock-eans-${it.id}">${it.steps}</div>
             </div>
@@ -251,8 +266,8 @@ window.MockExamEngine = (function () {
       bodyHtml += `
         <div class="mock-footer-actions">
           ${!graded
-            ? `<button class="mock-submit-btn" id="mock-submit">✅ 交卷自动判分 &amp; 收录错题</button>`
-            : `<button class="mock-submit-btn" id="mock-regen-bot" style="background:var(--primary)">🎲 重新随机抽一套新卷</button>`}
+            ? `<button class="mock-submit-btn" type="button" id="mock-submit">✅ 交卷自动判分 &amp; 收录错题</button>`
+            : `<button class="mock-submit-btn mock-regen-btn" type="button" id="mock-regen-bot">🎲 重新随机抽一套新卷</button>`}
         </div>
       `;
     }
@@ -260,8 +275,8 @@ window.MockExamEngine = (function () {
     hostEl.innerHTML = `
       <div class="mock-shell">
         <div class="mock-toolbar">
-          ${modeBtns.map(b => `<button class="tool-btn ${currentMode===b.m?'active':''}" data-mmode="${b.m}">${b.label}</button>`).join('')}
-          ${wrongSet.size ? `<button class="tool-btn" id="mock-clear-wrong" style="color:#e11d48;border-color:#fecdd3">🗑 清空错题本</button>` : ''}
+          ${modeBtns.map(b => `<button class="tool-btn ${currentMode===b.m?'active':''}" type="button" data-mmode="${b.m}">${b.label}</button>`).join('')}
+          ${wrongSet.size ? `<button class="tool-btn tool-btn-danger" type="button" id="mock-clear-wrong">🗑 清空错题本</button>` : ''}
         </div>
         <div class="mock-meta-tip">题库共 <strong>60 题</strong>（20 单选 + 20 填空 + 20 综合计算与证明，覆盖微积分上册 CH1–CH5 全部核心母题与高频易错题）。每道题右上角均可<strong>一键跳回原考点精讲与动态动画</strong>！</div>
         ${bodyHtml}
