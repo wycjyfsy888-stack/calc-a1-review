@@ -163,18 +163,18 @@
     let html = `
       <div class="hero" id="top-anchor">
         <h2>📘 《高等数学A(上)》完整考点精讲与期末复习手册</h2>
-        <p>系统梳理微积分上册全部 22 讲核心内容（CH1.1 – CH5.2 + 期中高频错题精讲）：<b>全部知识点按章完整文字讲透</b>，每个考点正下方直接配齐<b>易错点 + 典型例题 + 10 个就地交互动态图解</b>，配合左侧目录与搜索随时秒跳！</p>
+        <p>系统梳理微积分上册全部 25 讲核心内容（CH1.1 – CH5.5 全五章 + 期中高频错题精讲）：<b>全部 48 个知识点按章完整文字讲透</b>，每个考点正下方直接配齐<b>易错点 + 典型例题 + 11 个就地交互动态图解</b>，配合左侧目录与搜索随时秒跳！</p>
       </div>
 
       <div class="rules-strip">
         <div class="rule-mini"><strong>🚨 头号防反：凹凸性国际口径</strong>$f''(x)&gt;0$ 叫<b>下凸 (Convex)</b>，$f''(x)&lt;0$ 叫<b>上凸 (Concave)</b>，与部分中文教材相反！</div>
-        <div class="rule-mini"><strong>📂 3.6 藏在 3.5 后半段</strong>渐近线与四步作图已完整收录在 3.5.1 考点与内嵌动画中。</div>
+        <div class="rule-mini"><strong>📂 3.6 藏在 3.5 · 5.4 含柱壳法</strong>渐近线作图在 3.5.1；5.4 重点考圆盘/垫圈与<b>柱壳法 $2\pi\int xf(x)dx$</b>。</div>
         <div class="rule-mini"><strong>📐 大 O 与数集记号约定</strong>$O(\\beta)$ 专指<b>同阶无穷小</b>；$\\mathbb{N}=\\{0,1,2,\\dots\\}$ 含 0。</div>
-        <div class="rule-mini"><strong>⏱️ 免考省时边界</strong>未讲：一致连续、Stolz、Darboux、欧拉代换、微分误差限、广义积分中值。</div>
+        <div class="rule-mini"><strong>⏱️ 免考省时边界</strong>未讲：一致连续、Stolz、Darboux、欧拉代换、旋转体侧面积、全部物理应用、反常积分比较判别法。</div>
       </div>
 
       <div class="block-title" id="sec-exam-map">
-        <span>🎯 期末重难点 &amp; 十大必考题型总表（点击标签直跳对应考点）</span>
+        <span>🎯 期末重难点 &amp; 十二大必考题型总表（点击标签直跳对应考点）</span>
       </div>
       <div class="exam-grid">
         ${window.FINAL_EXAM_MAP.map((ex, i) => `
@@ -265,7 +265,7 @@
       </div>
 
       <div class="block-title" id="sec-homework">
-        <span>✅ 全 22 讲必刷作业与红字重点题单（带一键跳回对应考点）</span>
+        <span>✅ 全 25 讲必刷练习与红字重点题单（带一键跳回对应考点）</span>
       </div>
       <table class="hw-table">
         <thead><tr><th style="width:52px">完成</th><th style="width:92px">节次</th><th>🔥 核心标红 / ★EX / 高频易错 / 思考题</th><th>书面练习题号</th></tr></thead>
@@ -282,13 +282,13 @@
       </table>
 
       <div class="block-title" id="sec-mock">
-        <span>📝 100 分随机模拟卷组卷刷题系统（54 题库 · 自动判分 · 持久化错题本）</span>
+        <span>📝 100 分随机模拟卷组卷刷题系统（60 题库 · 自动判分 · 持久化错题本）</span>
       </div>
       <div id="mock-exam-mount"></div>
 
       <div class="chapter-banner" id="sec-future" style="background:linear-gradient(135deg,#334155,#475569);margin-top:30px">
         <h2>📌 后续新章节扩展槽位（持续更新追加）</h2>
-        <p>CH5.3 定积分换元与分部（对称区间/周期/点火公式） · CH5.4 定积分几何物理应用 · CH5.5 反常积分 · CH6.1–6.7 常微分方程。</p>
+        <p>CH6.1–6.7 常微分方程（基本概念、一阶方程、可降阶高阶方程、高阶线性与常系数微分方程、应用）。</p>
       </div>
     `;
 

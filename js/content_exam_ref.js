@@ -111,13 +111,37 @@ window.FINAL_EXAM_MAP = [
   },
   {
     rank: 'TOP 10',
-    stars: 4,
-    title: '定积分基础计算（分段/最值/绝对值）与 N-L 四大反例判误',
-    weight: '约 8–10 分（基础必拿）',
-    keyPoint: '去根号必加绝对值（$\\sqrt{1-\\sin^2 x}=|\\cos x|$）；套 N-L 前先查区间是否跨无界间断点（$\\int_{-1}^1\\frac{dx}{x}$ 严禁套用！）。',
+    stars: 5,
+    title: '定积分综合计算（换元换限 · 对称周期 · 三角恒等式 · 分部与 Wallis）',
+    weight: '约 10–14 分（计算主力）',
+    keyPoint: '去根号必加绝对值、套 N-L 前先查无界瑕点；遵守「换元必换限，凑元不换限」；$[-a,a]$ 先偶倍奇零，$\\int_0^\\pi xf(\\sin x)$ 先消 $x$，偶次三角直套 Wallis！',
     jumpTo: [
-      { id: 'kp-5-1-1', label: '5.1.1 黎曼和与可积性' },
-      { id: 'kp-5-2-2', label: '5.2.2 N-L与四大反例' }
+      { id: 'kp-5-2-2', label: '5.2.2 N-L与四大反例' },
+      { id: 'kp-5-3-1', label: '5.3.1 换元必换限' },
+      { id: 'kp-5-3-2', label: '5.3.2 对称周期三恒等' },
+      { id: 'kp-5-3-3', label: '5.3.3 分部与Wallis' }
+    ]
+  },
+  {
+    rank: 'TOP 11',
+    stars: 5,
+    title: '定积分几何应用（三坐标系面积 · 弧长 · 圆盘/垫圈/柱壳法体积）',
+    weight: '约 10–14 分（期末必考大题）',
+    keyPoint: '面积优先选不需分段方向，极坐标 $\\frac{1}{2}\\int\\rho^2 d\\theta$、参数 $\\int|y|x\'dt$；弧长紧扣 $ds$ 防漏绝对值；绕 $y$ 轴或摆线优先用<strong>柱壳法 $2\\pi\\int xf(x)dx$</strong>！',
+    jumpTo: [
+      { id: 'kp-5-4-1', label: '5.4.1 三坐标系面积' },
+      { id: 'kp-5-4-2', label: '5.4.2 平面曲线弧长' },
+      { id: 'kp-5-4-3', label: '5.4.3 体积四法与柱壳' }
+    ]
+  },
+  {
+    rank: 'TOP 12',
+    stars: 5,
+    title: '反常积分敛散判定、双 p-准则、混合型拆分与 Gamma 函数',
+    weight: '约 6–10 分（选填 + 计算必考）',
+    keyPoint: '双侧无穷与内部瑕点必须拆分各自取极限、全收敛才收敛；无穷限 $p>1$ 敛、瑕积分 $0&lt;p&lt;1$ 敛；$\\int_0^{+\\infty}x^n e^{-x}dx=\\Gamma(n+1)=n!$。',
+    jumpTo: [
+      { id: 'kp-5-5-1', label: '5.5.1 反常积分与Gamma' }
     ]
   }
 ];
@@ -157,6 +181,15 @@ window.FORMULA_CARDS = [
       { l: String.raw`\int\tan x\,dx,\quad \int\sec x\,dx,\quad \int\csc x\,dx`, r: String.raw`-\ln|\cos x|+C,\ \ln|\sec x+\tan x|+C,\ \ln\left|\tan\frac{x}{2}\right|+C` },
       { l: String.raw`\frac{d}{dx}\int_{h(x)}^{g(x)} f(t)dt`, r: String.raw`f[g(x)]g'(x)-f[h(x)]h'(x)` }
     ]
+  },
+  {
+    group: '定积分对称/Wallis、几何应用与反常积分（5.3–5.5 新增）',
+    items: [
+      { l: String.raw`\int_0^\pi x f(\sin x)dx,\qquad I_n=\int_0^{\pi/2}\sin^n x\,dx`, r: String.raw`\frac{\pi}{2}\int_0^\pi f(\sin x)dx,\qquad \frac{(n-1)!!}{n!!}\cdot\left(\frac{\pi}{2}\text{偶}/1\text{奇}\right)` },
+      { l: String.raw`\text{极坐标面积 }A,\qquad \text{极坐标弧长 }s`, r: String.raw`\frac{1}{2}\int_\alpha^\beta\rho^2 d\theta,\qquad \int_\alpha^\beta\sqrt{\rho^2+(\rho')^2}d\theta` },
+      { l: String.raw`\text{垫圈法 }V_x,\qquad \text{柱壳法 }V_y`, r: String.raw`\pi\int_a^b(R^2-r^2)dx,\qquad 2\pi\int_a^b x f(x)dx` },
+      { l: String.raw`\int_1^{+\infty}\frac{dx}{x^p},\quad \int_a^b\frac{dx}{(x-a)^p},\quad \Gamma(n+1)`, r: String.raw`p>1\text{ 敛},\quad 0&lt;p&lt;1\text{ 敛},\quad \int_0^{+\infty}x^n e^{-x}dx=n!` }
+    ]
   }
 ];
 
@@ -171,5 +204,8 @@ window.HOMEWORK_LIST = [
   { ch: '3.1–3.3', jump: 'kp-3-3-2', hot: '加分题 3.1A 3,10；期中 3.1B 1, P182-2(8), 3.3A 8, 3.3B 2(中点泰勒!)', hw: 'Ex3.1A: 1,2,5-9; 3.1B: 1 | Ex3.2A: 2(1,4,6,8,10,12,14,17),4 | Ex3.3A: 1,4,7(2,3),8,9; 3.3B: 2' },
   { ch: '3.4–3.6', jump: 'kp-3-5-1', hot: '3.4A 第10题(建坐标系)、3.5 S16 凸性不等式、S17、S30 f\'\' 图像思考题', hw: 'Ex3.4A: 1(1,2),2(1,3,4),4(2,4,6),5,6(2,4),8(1,3),9(1,4),10 | Ex3.5A: 1(2,3,4),3(1),4(1,2),6 | Ex3.6A: 1(3,4)' },
   { ch: '4.1–4.4', jump: 'kp-4-3-1', hot: '4.2 S34 11模板 & 倒代换、4.3 S22/26/32、4.4 S19 ∫dx/(x⁴+1) & S20', hw: '4.1A: 3(2,4,6,8-10,12,13) | 4.2A: 1(5-9,12,13,15,20,22),2(3,6,10,13,14,17),3(2,3,5,7,11,16) | 4.3A: 1(1,3,7,9,12),2(1,3,4,9,12),4 | 4.4: 1,3,4,8,13' },
-  { ch: '5.1–5.2', jump: 'kp-5-2-1', hot: '5.2 S15 思考题、S17 四错判、S26-27 ★EX、S28-35 全部补充大题！', hw: 'Ex5.1A: 1(2,3), 3(2), 6(2,4), 7 | Ex5.2A: 1(3,4), 3, 4, 5, 6(3,4,7,8,9), 7; Ex5.2B: 4' }
+  { ch: '5.1–5.2', jump: 'kp-5-2-1', hot: '5.2 S15 思考题、S17 四错判、S26-27 ★EX、S28-35 全部补充大题！', hw: 'Ex5.1A: 1(2,3), 3(2), 6(2,4), 7 | Ex5.2A: 1(3,4), 3, 4, 5, 6(3,4,7,8,9), 7; Ex5.2B: 4' },
+  { ch: '5.3', jump: 'kp-5-3-2', hot: 'S6 变限去 x 与思考题、S9 三角红框、S11 Ex5、S13 三恒等式、S21-23 Wallis、S25 补充题', hw: 'Ex5.3A: 1(4,5,8,9,10,12), 3(2,4), 5(4,5,7,8,12,15)' },
+  { ch: '5.4', jump: 'kp-5-4-3', hot: 'S12-14 心形线/摆线面积、S20 勘误弧长、S28-29 楔形体切片、S40-44 摆线 Vx,Vy 与柱壳法！', hw: 'Ex5.4A: Area 1(2,4,5), 3, 4(1,2,4); Arc 6(2,3,5,7); Volume 8(1,3,4)' },
+  { ch: '5.5', jump: 'kp-5-5-1', hot: 'S8/S16 双 p-准则、S13-14 内瑕点拆分、S17 混合型、S18-19 Gamma 函数 Γ(n+1)=n!', hw: 'Ex5.5A: 1(1,4,5,8,9,13,14); 3' }
 ];

@@ -1,5 +1,5 @@
-// 《高等数学A(上)》54 题全真模拟题库（18 单选 + 18 填空 + 18 综合计算与证明大题）
-// 覆盖微积分上册 CH1.1–CH5.2 核心母题与期中高频易错题，每题精准绑定原考点 kpId
+// 《高等数学A(上)》60 题全真模拟题库（20 单选 + 20 填空 + 20 综合计算与证明大题）
+// 覆盖微积分上册 CH1.1–CH5.5 全五章核心母题与期中高频易错题，每题精准绑定原考点 kpId
 window.MOCK_BANK = {
   single: [
     // CH1 (4题)
@@ -226,6 +226,30 @@ window.MOCK_BANK = {
       ],
       ans: 0,
       explain: String.raw`定积分定义：$\lim_{n\to\infty}\frac{1}{n}\sum_{i=1}^n\frac{1}{1+\frac{i}{n}}=\int_0^1\frac{1}{1+x}dx=\left.\ln(1+x)\right|_0^1=\ln 2$。`
+    },
+    {
+      id: 's19', ch: 'ch5', kpId: 'kp-5-3-1',
+      q: String.raw`【5.3 S11 Ex5 必考陷阱】设 $I(x)=\displaystyle\int_0^x\sin^{100}(x-t)dt$，则 $I'(x)=$（ ）`,
+      opts: [
+        String.raw`$\sin^{100} x$`,
+        String.raw`$0$`,
+        String.raw`$\sin x$`,
+        String.raw`$100\sin^{99}x\cos x$`
+      ],
+      ans: 0,
+      explain: String.raw`被积函数含上限 $x$ 绝不能直接代入 $t=x$！令 $u=x-t$ 换元换限得 $I(x)=\int_0^x\sin^{100}u\,du$，再求导得 $\sin^{100}x$！`
+    },
+    {
+      id: 's20', ch: 'ch5', kpId: 'kp-5-5-1',
+      q: String.raw`【5.5 双 $p$-准则综合】下列四个反常积分中，<strong>收敛</strong>的是（ ）`,
+      opts: [
+        String.raw`$\displaystyle\int_1^{+\infty}\frac{dx}{x}$`,
+        String.raw`$\displaystyle\int_0^1\frac{dx}{1-x}$`,
+        String.raw`$\displaystyle\int_0^3\frac{dx}{(x-1)^{2/3}}$`,
+        String.raw`$\displaystyle\int_1^{+\infty}\frac{dx}{\sqrt{x}}$`
+      ],
+      ans: 2,
+      explain: String.raw`A 与 D 属无穷限 $p\le 1$ 发散；B 属右瑕点 $p=1$ 发散；C 在内瑕点 $x=1$ 拆为 $\int_0^1+\int_1^3$，两侧均为 $p=\frac{2}{3}&lt;1$ 收敛，总和 $3+3\sqrt[3]{2}$！`
     }
   ],
 
@@ -364,6 +388,20 @@ window.MOCK_BANK = {
       accept: ['0'],
       displayAns: String.raw`$0$（$f(x)=x-1$）`,
       explain: String.raw`设 $A=\int_0^1 f(x)dx$，则 $f(x)=x+2A$，积分得 $A=\frac{1}{2}+2A\implies A=-\frac{1}{2}$，故 $f(x)=x-1,\ f(1)=0$。`
+    },
+    {
+      id: 'f19', ch: 'ch5', kpId: 'kp-5-3-3',
+      q: String.raw`【5.3 S23 Wallis】若 $\displaystyle\int_0^{\pi/2}\sin^4 x\cos^2 x\,dx = k\pi$，则常数 $k =$ ______。（写最简分数）`,
+      accept: ['1/32', '0.03125'],
+      displayAns: String.raw`$\dfrac{1}{32}$（原积分 $=\dfrac{\pi}{32}$）`,
+      explain: String.raw`拆成 $I_4-I_6=\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2}-\frac{5}{6}\cdot\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2}=\frac{\pi}{32}$，故 $k=\frac{1}{32}$。`
+    },
+    {
+      id: 'f20', ch: 'ch5', kpId: 'kp-5-5-1',
+      q: String.raw`【5.5 S19 Gamma 函数】反常积分 $\displaystyle\int_0^{+\infty} x^4 e^{-x}dx =$ ______。`,
+      accept: ['24'],
+      displayAns: String.raw`$24$`,
+      explain: String.raw`由 Gamma 函数性质 $\Gamma(n+1)=\int_0^{+\infty}x^n e^{-x}dx=n!$，得 $\Gamma(5)=4!=24$。`
     }
   ],
 
@@ -466,6 +504,16 @@ window.MOCK_BANK = {
       id: 'e18', ch: 'ch5', kpId: 'kp-5-2-3',
       q: String.raw`【5.2 S30 & S33 ★EX 定积分求极限】计算 (1) $\displaystyle\lim_{n\to\infty}\frac{1}{n}\sqrt[n]{(n+1)(n+2)\cdots(2n)}$；(2) $\displaystyle\lim_{n\to\infty}\frac{1}{n}\sum_{i=1}^n\sqrt{1+\cos\frac{i\pi}{n}}$。`,
       steps: String.raw`<strong>(1) 取对数转定积分（7分）</strong>：$\ln a_n=\frac{1}{n}\sum_{i=1}^n\ln(1+\frac{i}{n})\to\int_0^1\ln(1+x)dx=[(1+x)\ln(1+x)-(1+x)]_0^1=2\ln 2-1=\ln\frac{4}{e}$，故原极限 $=\mathbf{\dfrac{4}{e}}$。<br><strong>(2) 三角降幂去绝对值（6分）</strong>：$\int_0^1\sqrt{1+\cos\pi x}dx=\sqrt{2}\int_0^1\cos\frac{\pi x}{2}dx=\mathbf{\dfrac{2\sqrt{2}}{\pi}}$（因 $[0,1]$ 上 $\cos\frac{\pi x}{2}\ge 0$）。`
+    },
+    {
+      id: 'e19', ch: 'ch5', kpId: 'kp-5-4-3',
+      q: String.raw`【5.4 S40–44 摆线旋转体压轴】求摆线 $x=a(t-\sin t),\ y=a(1-\cos t)\ (a>0,\ 0\le t\le 2\pi)$ 一拱与 $x$ 轴所围图形：(1) 绕 $x$ 轴旋转的体积 $V_x$；(2) 用柱壳法写出并求绕 $y$ 轴旋转的体积 $V_y$。`,
+      steps: String.raw`<strong>(1) 绕 $x$ 轴（6分）</strong>：$V_x=\pi\int_0^{2\pi}a^2(1-\cos t)^2\cdot a(1-\cos t)dt=16\pi a^3\int_0^\pi\sin^6\frac{t}{2}dt=32\pi a^3\cdot\frac{5}{6}\cdot\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2}=\mathbf{5\pi^2 a^3}$。<br><strong>(2) 绕 $y$ 轴柱壳法（7分）</strong>：$V_y=2\pi\int_0^{2\pi a}xy\,dx=2\pi\int_0^{2\pi}a(t-\sin t)\cdot a^2(1-\cos t)^2dt$，令 $u=t-\pi$ 利用“偶倍奇零”或与垫圈法互核得 $\mathbf{6\pi^3 a^3}$。`
+    },
+    {
+      id: 'e20', ch: 'ch5', kpId: 'kp-5-5-1',
+      q: String.raw`【5.5 S17 混合型反常积分】判断反常积分 $\displaystyle\int_1^{+\infty}\frac{dx}{x\sqrt{x-1}}$ 的敛散性，若收敛求其值。`,
+      steps: String.raw`<strong>识别混合型并拆分（4分）</strong>：$x=1$ 为无界瑕点且上限为 $+\infty$，在 $x=2$ 拆为 $\int_1^2+\int_2^{+\infty}$。<br><strong>求原函数（4分）</strong>：令 $t=\sqrt{x-1}\ (x=t^2+1,\ dx=2t\,dt)$，得 $\int\frac{dx}{x\sqrt{x-1}}=2\arctan\sqrt{x-1}+C$。<br><strong>分别取极限（5分）</strong>：$\int_1^2=\lim_{\varepsilon\to 0^+}(2\arctan 1-2\arctan\sqrt{\varepsilon})=\frac{\pi}{2}$；$\int_2^{+\infty}=\lim_{b\to+\infty}(2\arctan\sqrt{b-1}-\frac{\pi}{2})=\frac{\pi}{2}$，两者均收敛，总和 $=\mathbf{\pi}$。`
     }
   ]
 };

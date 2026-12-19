@@ -78,7 +78,8 @@ window.InlineLabs = (function () {
     'lab-taylor': '🎬 动态图解：泰勒多项式逐阶“克隆”曲线（拖动阶数 n 看逼近过程与实时误差）',
     'lab-curve': '🎬 动态图解：单调/极值/拐点/渐近线 & 凹凸性国际口径连弦演示（f\'\'>0 下凸）',
     'lab-riemann': '🎬 动态图解：定积分黎曼和矩形加密逼近（蓝正红负，代数和直观看懂）',
-    'lab-ftc': '🎬 动态图解：微积分第一基本定理——为什么面积导数 Φ\'(x) = 右边界高度 f(x)'
+    'lab-ftc': '🎬 动态图解：微积分第一基本定理——为什么面积导数 Φ\'(x) = 右边界高度 f(x)',
+    'lab-solid': '🎬 动态图解：旋转体体积三法微元可视化（一键切换 圆盘 Disk / 垫圈 Washer / 柱壳 Shell）'
   };
 
   function mount(host, labId) {
@@ -104,7 +105,8 @@ window.InlineLabs = (function () {
       'lab-taylor': mountTaylor,
       'lab-curve': mountCurve,
       'lab-riemann': mountRiemann,
-      'lab-ftc': mountFTC
+      'lab-ftc': mountFTC,
+      'lab-solid': mountSolid
     };
     if (builders[labId]) {
       const redraw = builders[labId](ctrl, canvas, readout);
@@ -603,6 +605,136 @@ window.InlineLabs = (function () {
       ctx.fillStyle='#1e3a8a'; ctx.font='bold 12px sans-serif';
       ctx.fillText('下图：变上限积分 Φ(x)=∫f(t)dt（切线斜率 = 上图右边界高度 f(x)！）', pad2.l+2, yOff+14);
       readout.innerHTML = `上限 <b>x=${upperX.toFixed(2)}</b>：面积 <b>Φ(x)=${pv.toFixed(3)}</b>，薄片变化率 <b>ΔΦ/Δx=${(dPhi/(x2-upperX)).toFixed(3)}</b> ≈ 右边界高度 <b>f(x)=${sl.toFixed(3)}</b>！${ftcMode==='jump'?'（看下图 x=0,1：Φ(x) 处处连续不断开，只是折成尖角！）':''}`;
+    }
+    build(); draw(); return draw;
+  }
+
+  // Lab 11: Solid of Revolution (Disk / Washer / Cylindrical Shell)
+  function mountSolid(ctrl, canvas, readout) {
+    let mode = 'disk', pos = 2.0, timer = null;
+    const CFGS = {
+      disk:   { label: '圆盘法 Disk (y=√x 绕x轴)', a: 0, b: 4, xMin: -0.5, xMax: 4.6, yMin: -2.5, yMax: 2.5, defPos: 2.2 },
+      washer: { label: '垫圈法 Washer (y=-x+3 与 x²+1 绕x轴)', a: -2, b: 1, xMin: -2.6, xMax: 1.8, yMin: -5.6, yMax: 5.6, defPos: -0.4 },
+      shell:  { label: '柱壳法 Shell (y=sin x 绕y轴)', a: 0, b: Math.PI, xMin: -3.5, xMax: 3.5, yMin: -0.35, yMax: 1.45, defPos: 1.7 }
+    };
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function build() {
+      const c = CFGS[mode];
+      ctrl.innerHTML = `
+        ${Object.keys(CFGS).map(k => `<button class="mode-btn ${mode===k?'active':''}" data-sm="${k}">${CFGS[k].label}</button>`).join('')}
+        <div class="ctrl-group"><span>微元位置 x=<b class="js-sp">${pos.toFixed(2)}</b></span><input type="range" class="js-rsp" min="${(c.a+0.08).toFixed(2)}" max="${(c.b-0.08).toFixed(2)}" step="0.04" value="${pos.toFixed(2)}"></div>
+        <button class="play-btn js-splay">${timer?'⏸ 暂停':'▶ 扫描微元'}</button>
+      `;
+      ctrl.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { stop(); mode = b.dataset.sm; pos = CFGS[mode].defPos; build(); draw(); });
+      ctrl.querySelector('.js-rsp').oninput = e => { pos = +e.target.value; ctrl.querySelector('.js-sp').textContent = pos.toFixed(2); draw(); };
+      ctrl.querySelector('.js-splay').onclick = () => {
+        if (timer) { stop(); build(); return; }
+        timer = setInterval(() => {
+          const cf = CFGS[mode];
+          pos += (cf.b - cf.a) / 60;
+          if (pos >= cf.b - 0.08) pos = cf.a + 0.08;
+          const sl = ctrl.querySelector('.js-rsp');
+          if (sl) sl.value = pos.toFixed(2);
+          const lb = ctrl.querySelector('.js-sp');
+          if (lb) lb.textContent = pos.toFixed(2);
+          draw();
+        }, 65);
+        build();
+      };
+    }
+    function draw() {
+      const { ctx, w, h } = prepCanvas(canvas, 290);
+      const c = CFGS[mode];
+      const pad = { l: 48, r: 22, t: 28, b: 28 };
+      const m = makeMapper(c.xMin, c.xMax, c.yMin, c.yMax, pad, w, h);
+      drawGrid(ctx, m, c.xMin, c.xMax, c.yMin, c.yMax, 1, mode==='washer'?2:(mode==='shell'?0.5:1), w, h);
+
+      if (mode === 'disk') {
+        // Fill revolved silhouette y = +-sqrt(x)
+        ctx.fillStyle = 'rgba(37,99,235,0.12)';
+        ctx.beginPath();
+        for (let i=0;i<=120;i++){const x=i/120*4; const px=m.toX(x), py=m.toY(Math.sqrt(x)); if(!i)ctx.moveTo(px,py); else ctx.lineTo(px,py);}
+        for (let i=120;i>=0;i--){const x=i/120*4; ctx.lineTo(m.toX(x), m.toY(-Math.sqrt(x)));}
+        ctx.closePath(); ctx.fill();
+        plotFn(ctx, m, x => x>=0?Math.sqrt(x):NaN, 0, 4, '#2563eb', 2.5);
+        plotFn(ctx, m, x => x>=0?-Math.sqrt(x):NaN, 0, 4, 'rgba(37,99,235,0.45)', 1.5);
+        // Perspective disk slice at pos
+        const r = Math.sqrt(pos);
+        const cx = m.toX(pos), cy = m.toY(0), ry = Math.abs(m.toY(r) - cy), rx = Math.max(8, ry * 0.28);
+        ctx.fillStyle = 'rgba(217,119,6,0.38)';
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        // Radius line
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, m.toY(r)); ctx.stroke();
+        ctx.fillStyle='#1e3a8a'; ctx.font='bold 12px sans-serif';
+        ctx.fillText('绕 x 轴圆盘微元：dV = π[R(x)]²dx（橙色圆片截面）', pad.l+4, 17);
+        readout.innerHTML = `圆盘位置 <b>x=${pos.toFixed(2)}</b>：半径 <b>R(x)=√x=${r.toFixed(3)}</b>，截面面积 <b>A(x)=πR²=${(Math.PI*pos).toFixed(3)}</b> ｜ 总体积 <b>V = π∫₀⁴ x dx = 8π ≈ ${(8*Math.PI).toFixed(2)}</b>。`;
+      } else if (mode === 'washer') {
+        const R = x => -x + 3, r = x => x*x + 1;
+        // Fill upper & mirrored lower washer silhouettes
+        ctx.fillStyle = 'rgba(37,99,235,0.13)';
+        ctx.beginPath();
+        for (let i=0;i<=100;i++){const x=-2+i/100*3; const px=m.toX(x), py=m.toY(R(x)); if(!i)ctx.moveTo(px,py); else ctx.lineTo(px,py);}
+        for (let i=100;i>=0;i--){const x=-2+i/100*3; ctx.lineTo(m.toX(x), m.toY(r(x)));}
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(37,99,235,0.07)';
+        ctx.beginPath();
+        for (let i=0;i<=100;i++){const x=-2+i/100*3; const px=m.toX(x), py=m.toY(-R(x)); if(!i)ctx.moveTo(px,py); else ctx.lineTo(px,py);}
+        for (let i=100;i>=0;i--){const x=-2+i/100*3; ctx.lineTo(m.toX(x), m.toY(-r(x)));}
+        ctx.closePath(); ctx.fill();
+        plotFn(ctx, m, R, -2.3, 1.4, '#2563eb', 2.4);
+        plotFn(ctx, m, r, -2.3, 1.4, '#059669', 2.4);
+        plotFn(ctx, m, x => -R(x), -2, 1, 'rgba(37,99,235,0.35)', 1.3);
+        plotFn(ctx, m, x => -r(x), -2, 1, 'rgba(5,150,105,0.35)', 1.3);
+        // Perspective washer ring at pos
+        const Rv = R(pos), rv = r(pos), cx = m.toX(pos), cy = m.toY(0);
+        const ryOut = Math.abs(m.toY(Rv) - cy), rxOut = Math.max(9, ryOut * 0.22);
+        const ryIn = Math.abs(m.toY(rv) - cy), rxIn = Math.max(4, ryIn * 0.22);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rxOut, ryOut, 0, 0, Math.PI*2);
+        ctx.ellipse(cx, cy, rxIn, ryIn, 0, 0, Math.PI*2, true);
+        ctx.fillStyle = 'rgba(217,119,6,0.42)';
+        ctx.fill('evenodd');
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rxOut, ryOut, 0, 0, Math.PI*2); ctx.stroke();
+        ctx.strokeStyle = '#059669'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rxIn, ryIn, 0, 0, Math.PI*2); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle='#1e3a8a'; ctx.font='bold 12px sans-serif';
+        ctx.fillText('绕 x 轴垫圈微元：dV = π(R² − r²)dx（绝非 π(R−r)²！）', pad.l+4, 17);
+        const area = Math.PI*(Rv*Rv - rv*rv);
+        readout.innerHTML = `垫圈位置 <b>x=${pos.toFixed(2)}</b>：外径 <b>R=${Rv.toFixed(2)}</b>、内径 <b>r=${rv.toFixed(2)}</b>，环面积 <b>π(R²−r²)=${area.toFixed(2)}</b> ｜ 5.4 例13总体积 <b>V = 117π/5 ≈ ${(117*Math.PI/5).toFixed(2)}</b>。`;
+      } else {
+        // Cylindrical shell around y-axis for y = sin(x) on [0, pi]
+        ctx.fillStyle = 'rgba(124,58,237,0.12)';
+        ctx.beginPath(); ctx.moveTo(m.toX(0), m.toY(0));
+        for (let i=0;i<=120;i++){const x=i/120*Math.PI; ctx.lineTo(m.toX(x), m.toY(Math.sin(x)));}
+        ctx.lineTo(m.toX(Math.PI), m.toY(0)); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(124,58,237,0.06)';
+        ctx.beginPath(); ctx.moveTo(m.toX(0), m.toY(0));
+        for (let i=0;i<=120;i++){const x=i/120*Math.PI; ctx.lineTo(m.toX(-x), m.toY(Math.sin(x)));}
+        ctx.lineTo(m.toX(-Math.PI), m.toY(0)); ctx.closePath(); ctx.fill();
+        plotFn(ctx, m, Math.sin, 0, Math.PI, '#7c3aed', 2.5);
+        plotFn(ctx, m, x => Math.sin(-x), -Math.PI, 0, 'rgba(124,58,237,0.45)', 1.6);
+        // Perspective coaxial cylindrical shell at radius = pos, height = sin(pos)
+        const fv = Math.sin(pos);
+        const xL = m.toX(-pos), xR = m.toX(pos), cx = m.toX(0), yBot = m.toY(0), yTop = m.toY(fv);
+        const rx = Math.abs(xR - cx), ry = Math.min(18, Math.max(5, rx * 0.16));
+        ctx.fillStyle = 'rgba(217,119,6,0.28)';
+        ctx.fillRect(xL, yTop, xR - xL, yBot - yTop);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(xL, yTop); ctx.lineTo(xL, yBot); ctx.moveTo(xR, yTop); ctx.lineTo(xR, yBot); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, yTop, rx, ry, 0, 0, Math.PI*2); ctx.fillStyle='rgba(217,119,6,0.18)'; ctx.fill(); ctx.stroke();
+        ctx.setLineDash([4,4]); ctx.beginPath(); ctx.ellipse(cx, yBot, rx, ry, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+        // Radius arrow
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(cx, yTop); ctx.lineTo(xR, yTop); ctx.stroke();
+        ctx.fillStyle='#1e3a8a'; ctx.font='bold 12px sans-serif';
+        ctx.fillText('绕 y 轴柱壳微元（紫洋葱层）：dV = 2πx · f(x) · dx', pad.l+4, 17);
+        readout.innerHTML = `柱壳半径 <b>x=${pos.toFixed(2)}</b>，筒高 <b>f(x)=sin x=${fv.toFixed(3)}</b>，柱面侧面积 <b>2πx·f(x)=${(2*Math.PI*pos*fv).toFixed(3)}</b> ｜ 绕 y 轴总体积 <b>V = 2π∫₀^π x sin x dx = 2π² ≈ ${(2*Math.PI*Math.PI).toFixed(2)}</b>。`;
+      }
     }
     build(); draw(); return draw;
   }

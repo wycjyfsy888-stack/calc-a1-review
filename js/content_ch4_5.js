@@ -211,9 +211,9 @@ window.CHAPTER_CH4 = {
 window.CHAPTER_CH5 = {
   id: 'ch5',
   code: 'CH5',
-  title: '第 5 章 定积分与微积分基本定理（5.1–5.2）',
-  enTitle: 'Definite Integrals & Fundamental Theorems of Calculus',
-  intro: '本章将极限求和（定积分）与原函数（不定积分）彻底打通！当前已上传 5.1–5.2，核心考向高度聚焦：黎曼和概念、估值与积分中值、变限积分求导四大公式、N-L 避坑、以及用定积分定义求数列极限。（CH5.3–5.5 与 CH6 上传后直接追加）',
+  title: '第 5 章 定积分、几何应用与反常积分（5.1–5.5 全章收齐）',
+  enTitle: 'Definite Integrals, Applications & Improper Integrals',
+  intro: '本章将定积分概念与微积分基本定理、换元/分部与 Wallis 递推、平面面积/曲线弧长/旋转体体积（圆盘/垫圈/柱壳法）以及反常积分与 Gamma 函数全线打通！（5.1–5.5 全章 5 讲已完整收录）',
   sections: [
     {
       id: 'sec-5-1',
@@ -350,6 +350,204 @@ window.CHAPTER_CH5 = {
             {
               q: String.raw`【5.2 S29, S30 & S33 ★EX 三连母题】求 ① $\lim_{n\to\infty}\sum_{i=1}^n\frac{1}{n+i}$；② $\lim_{n\to\infty}\frac{1}{n}\sqrt[n]{(n+1)\cdots(2n)}$；③ $\lim_{n\to\infty}\frac{1}{n}\sum_{i=1}^n\sqrt{1+\cos\frac{i\pi}{n}}$。`,
               a: String.raw`① $\int_0^1\frac{dx}{1+x}=\ln 2$。<br>② 取对数 $\ln a_n=\frac{1}{n}\sum_{i=1}^n\ln(1+\frac{i}{n})\to\int_0^1\ln(1+x)dx=[(1+x)\ln(1+x)-(1+x)]_0^1=2\ln 2-1=\ln\frac{4}{e}$，故原极限 $=\frac{4}{e}$。<br>③ $\int_0^1\sqrt{1+\cos(\pi x)}dx=\sqrt{2}\int_0^1\cos\frac{\pi x}{2}dx=\frac{2\sqrt{2}}{\pi}$。`
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'sec-5-3',
+      code: '5.3',
+      title: '5.3 定积分的换元法与分部积分法 (Substitution & Integration by Parts)',
+      points: [
+        {
+          id: 'kp-5-3-1',
+          code: '5.3.1',
+          title: '换元必换限 vs 凑元不换限、变限去 x 与三角分式红框模板',
+          level: '必考',
+          text: String.raw`
+            <p><strong>1. 定积分换元定理（5.3 S3）</strong>：设 $x=\varphi(t)\in C^1[\alpha,\beta]$，满足 $\varphi(\alpha)=a,\ \varphi(\beta)=b$，且 $f$ 在 $\varphi$ 的值域上连续（不要求 $\varphi$ 单调），则：</p>
+            $$\int_a^b f(x)dx = \int_\alpha^\beta f[\varphi(t)]\varphi'(t)dt$$
+            <p><strong>2. 两大核心铁律（5.3 S4 & S7）</strong>：① <strong>换元必换限</strong>：引入新积分变量 $t$ 后必须同步更换上下限，算完无需回代原变量 $x$；② <strong>凑元不换限</strong>：仅将 $dx$ 凑成 $d(u(x))$ 不改写积分变量时，上下限保持不变。</p>
+            <p><strong>3. 三角分式红框配凑法（5.3 S9）</strong>：</p>
+            $$\int\frac{c\sin x+d\cos x}{a\sin x+b\cos x}dx = \int\frac{m(\text{分母})+n(\text{分母})'}{a\sin x+b\cos x}dx$$
+            <p><strong>4. 变限积分被积函数含 $x$ 的换元脱身法（5.3 S6 & S11）</strong>：遇 $\int_0^x\frac{\sin(xt)}{t}dt$ 或 $\int_0^x\sin^{100}(x-t)dt$，令 $u=xt$ 或 $u=x-t$ 将 $x$ 转移至上下限后再求导或洛必达。</p>
+          `,
+          pitfalls: [
+            '<strong>上限同步变换陷阱（5.3 S6）</strong>：$\\int_0^x\\frac{\\sin xt}{t}dt$ 令 $u=xt$ 时，上限从 $t=x$ 变为 <strong>$u=x^2$</strong>（绝非 $x$！）。',
+            '<strong>直接代入陷阱（5.3 S11）</strong>：$\\frac{d}{dx}\\int_0^x\\sin^{100}(x-t)dt \\neq 0$！换元 $u=x-t$ 得 $\\int_0^x\\sin^{100}u\\,du$，求导正解为 $\\sin^{100}x$。',
+            '<strong>原课件勘误提醒</strong>：5.3 S3 证明中误将 $f[\\varphi(t)]\\varphi\'(t)$ 印成 $f[\\varphi\'(t)]\\varphi(t)$，推导时以定理正文为准。'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.3 S6, S8 Ex2 & S9 EX3】求 ① $\lim_{x\to 0}\frac{1}{x^2}\int_0^x\frac{\sin xt}{t}dt$；② $\int_{\sqrt{e}}^{e^{3/4}}\frac{dx}{x\sqrt{\ln x(1-\ln x)}}$；③ $\int_0^a\frac{dx}{x+\sqrt{a^2-x^2}}\ (a>0)$。`,
+              a: String.raw`① 令 $u=xt$ 得 $\lim_{x\to 0}\frac{\int_0^{x^2}\frac{\sin u}{u}du}{x^2}=\lim_{x\to 0}\frac{\frac{\sin x^2}{x^2}\cdot 2x}{2x}=1$。<br>② 凑元不换限：$2\int_{\sqrt{e}}^{e^{3/4}}\frac{d\sqrt{\ln x}}{\sqrt{1-(\sqrt{\ln x})^2}}=2[\arcsin\sqrt{\ln x}]_{\sqrt{e}}^{e^{3/4}}=2(\frac{\pi}{3}-\frac{\pi}{4})=\frac{\pi}{6}$。<br>③ 令 $x=a\sin t$ 得 $\int_0^{\pi/2}\frac{\cos t}{\sin t+\cos t}dt=\frac{1}{2}\int_0^{\pi/2}(1+\frac{\cos t-\sin t}{\sin t+\cos t})dt=\frac{\pi}{4}$。`
+            }
+          ]
+        },
+        {
+          id: 'kp-5-3-2',
+          code: '5.3.2',
+          title: '奇偶对称、周期不变性与三角三恒等式',
+          level: '必考',
+          text: String.raw`
+            <p><strong>1. 对称区间奇偶性（5.3 S12）</strong>：若 $f\in C[-a,a]$，则 $f$ 为奇函数时 $\int_{-a}^a f(x)dx=0$；$f$ 为偶函数时 $\int_{-a}^a f(x)dx=2\int_0^a f(x)dx$（<strong>偶倍奇零</strong>）。</p>
+            <p><strong>2. 周期函数平移不变性（5.3 S12）</strong>：若 $f(x+T)=f(x)$，则对任意 $a$ 与正整数 $n\in\mathbb{N}_+$：</p>
+            $$\int_a^{a+T}f(x)dx=\int_0^T f(x)dx, \qquad \int_a^{a+nT}f(x)dx=n\int_0^T f(x)dx$$
+            <p><strong>3. 三角对称三恒等式（5.3 S13 & S15，期末必背！）</strong>：</p>
+            <ul>
+              <li>$\displaystyle\int_0^{\pi/2}f(\sin x)dx = \int_0^{\pi/2}f(\cos x)dx$（令 $x=\frac{\pi}{2}-t$）；</li>
+              <li>$\displaystyle\int_0^\pi f(\sin x)dx = 2\int_0^{\pi/2}f(\sin x)dx$（拆区间后在 $[\frac{\pi}{2},\pi]$ 令 $t=\pi-x$）；</li>
+              <li><strong>消 $x$ 神器</strong>：$\displaystyle\int_0^\pi x f(\sin x)dx = \frac{\pi}{2}\int_0^\pi f(\sin x)dx = \pi\int_0^{\pi/2}f(\sin x)dx$。</li>
+            </ul>
+          `,
+          pitfalls: [
+            '使用 $\\int_0^\\pi x f(\\sin x)dx=\\frac{\\pi}{2}\\int_0^\\pi f(\\sin x)dx$ 前必须检查剩余部分是否只依赖 $\\sin x$（如 $\\cos^2 x=1-\\sin^2 x$ 可以，但单独的 $\\cos x$ 满足 $\\cos(\\pi-x)=-\\cos x$，不能直接套用！）。',
+            '证明周期不变性时把 $\\int_a^{a+T}$ 拆为 $\\int_a^0+\\int_0^T+\\int_T^{a+T}$，对第三项令 $t=x-T$ 即可与第一项抵消。'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.3 S14 Ex8 & S15 EX9】计算 ① $\int_{-1}^1\frac{2x^2+x\cos x}{1+\sqrt{1-x^2}}dx$；② $\int_0^\pi\frac{x\sin x}{1+\cos^2 x}dx$。`,
+              a: String.raw`① 拆出奇函数 $\frac{x\cos x}{1+\sqrt{1-x^2}}$ 积分为 $0$，偶函数加倍后有理化：$4\int_0^1\frac{x^2(1-\sqrt{1-x^2})}{x^2}dx=4-4\int_0^1\sqrt{1-x^2}dx=4-\pi$。<br>② 因 $\frac{\sin x}{1+\cos^2 x}=\frac{\sin x}{2-\sin^2 x}$ 仅为 $\sin x$ 的函数，先消 $x$ 得 $\frac{\pi}{2}\int_0^\pi\frac{\sin x}{1+\cos^2 x}dx=-\frac{\pi}{2}[\arctan(\cos x)]_0^\pi=\frac{\pi^2}{4}$。`
+            }
+          ]
+        },
+        {
+          id: 'kp-5-3-3',
+          code: '5.3.3',
+          title: '定积分分部积分与 Wallis 递推公式',
+          level: '必考',
+          text: String.raw`
+            <p><strong>1. 定积分分部公式（5.3 S17）</strong>：$\displaystyle\int_a^b u\,dv = \left.uv\right|_a^b - \int_a^b v\,du$（每步分部出的边界项 $\left.uv\right|_a^b$ 应立即代入上下限化简，避免拖长出错）。</p>
+            <p><strong>2. Wallis / 点火递推公式（5.3 S21–23，必背！）</strong>：令 $I_n=\int_0^{\pi/2}\sin^n x\,dx=\int_0^{\pi/2}\cos^n x\,dx$，分部积分得递推 $I_n=\frac{n-1}{n}I_{n-2}\ (n\ge 2)$，配合 $I_0=\frac{\pi}{2},\ I_1=1$：</p>
+            $$I_n=\begin{cases}\dfrac{(2m)!!}{(2m+1)!!}=\dfrac{n-1}{n}\cdot\dfrac{n-3}{n-2}\cdots\dfrac{2}{3}, & n=2m+1\ (\text{奇})\\[8pt]\dfrac{(2m-1)!!}{(2m)!!}\cdot\dfrac{\pi}{2}=\dfrac{n-1}{n}\cdot\dfrac{n-3}{n-2}\cdots\dfrac{1}{2}\cdot\dfrac{\pi}{2}, & n=2m\ (\text{偶})\end{cases}$$
+            <p><strong>3. 混合偶次幂处理（5.3 S23）</strong>：计算 $\int_0^{\pi/2}\sin^4 x\cos^2 x\,dx$ 时将 $\cos^2 x=1-\sin^2 x$ 拆为 $I_4-I_6$ 即可快速秒杀。</p>
+          `,
+          pitfalls: [
+            '记住偶次幂末尾必乘 $\\frac{\\pi}{2}$，奇次幂末尾乘 $1$（绝不能弄反！）。',
+            '遇到 $\\int_0^3\\arcsin\\sqrt{\\frac{x}{1+x}}dx$ 这类反三角嵌套根号，先令 $t=\\arcsin\\sqrt{\\frac{x}{1+x}}\\Rightarrow x=\\tan^2 t$ 换元换限（$0\\to 0,\\ 3\\to\\frac{\\pi}{3}$）再分部积分最简洁！'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.3 S19, S20, S23 & S25】求 ① $\int_0^1\frac{\ln(1+x)}{(2+x)^2}dx$；② $\int_0^{\pi/2}\sin^4 x\cos^2 x\,dx$；③ $\int_0^{\pi/4}\frac{x\,dx}{1+\cos 2x}$。`,
+              a: String.raw`① $-\int_0^1\ln(1+x)d\frac{1}{2+x}=-\frac{\ln 2}{3}+\int_0^1(\frac{1}{1+x}-\frac{1}{2+x})dx=\frac{5}{3}\ln 2-\ln 3$。<br>② $=I_4-I_6=\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2}-\frac{5}{6}\cdot\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2}=\frac{\pi}{32}$。<br>③ $=\frac{1}{2}\int_0^{\pi/4}x\,d(\tan x)=\frac{\pi}{8}-\frac{1}{2}[\ln\sec x]_0^{\pi/4}=\frac{\pi}{8}-\frac{\ln 2}{4}$。`
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'sec-5-4',
+      code: '5.4',
+      title: '5.4 定积分的几何应用 (Applications of Definite Integrals)',
+      points: [
+        {
+          id: 'kp-5-4-1',
+          code: '5.4.1',
+          title: '微元法（元素积分法）与平面图形面积（直角 · 极坐标 · 参数）',
+          level: '必考',
+          text: String.raw`
+            <p><strong>1. 微元法两步曲（5.4 S2–7）</strong>：满足“连续非均匀分布 + 可加性”时：① 在 $[x,x+dx]$ 上写出微元 $\Delta Q\approx dQ=f(x)dx$；② 对微元积分得 $Q=\int_a^b f(x)dx$。</p>
+            <p><strong>2. 三大坐标系平面面积公式（5.4 S8–14）</strong>：</p>
+            <ul>
+              <li><strong>直角坐标</strong>：$x$ 型 $A=\int_a^b[f_{\text{上}}(x)-f_{\text{下}}(x)]dx$；$y$ 型 $A=\int_c^d[g_{\text{右}}(y)-g_{\text{左}}(y)]dy$（优先选不需分段拆区间的方向！）。</li>
+              <li><strong>极坐标（扇形微元）</strong>：$dA=\frac{1}{2}\rho^2(\theta)d\theta \implies A=\frac{1}{2}\int_\alpha^\beta \rho^2(\theta)d\theta$。</li>
+              <li><strong>参数方程</strong>：$x=x(t),y=y(t)$ 且 $x(t_1)=a&lt;x(t_2)=b$ 时，$A=\int_{t_1}^{t_2}|y(t)|x'(t)dt$。</li>
+            </ul>
+          `,
+          pitfalls: [
+            '极坐标面积微元是<strong>扇形 $\\frac{1}{2}\\rho^2 d\\theta$</strong>，绝不是 $\\rho\\,d\\theta$！画图善用对称性（如心形线取 $2\\int_0^\\pi$）。',
+            '参数方程求面积必须保证 $x(t_1)$ 为左端、$x(t_2)$ 为右端，否则会差一个负号！'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.4 S12–14 双经典曲线】求 ① 心形线 $\rho=a(1+\cos\theta)\ (a>0)$ 围成面积；② 摆线 $x=a(t-\sin t),\ y=a(1-\cos t)\ (0\le t\le 2\pi)$ 一拱与 $x$ 轴围成面积。`,
+              a: String.raw`① 对称加倍：$A=2\cdot\frac{1}{2}\int_0^\pi a^2(1+\cos\theta)^2d\theta=a^2\int_0^\pi(\frac{3}{2}+2\cos\theta+\frac{1}{2}\cos 2\theta)d\theta=\mathbf{\dfrac{3}{2}\pi a^2}$。<br>② $A=\int_0^{2\pi}a^2(1-\cos t)^2dt=4a^2\int_0^{2\pi}\sin^4\frac{t}{2}dt=16a^2\int_0^{\pi/2}\sin^4 u\,du=16a^2\cdot\frac{3\pi}{16}=\mathbf{3\pi a^2}$。`
+            }
+          ]
+        },
+        {
+          id: 'kp-5-4-2',
+          code: '5.4.2',
+          title: '平面曲线弧长三大公式（直角 · 参数 · 极坐标）',
+          level: '高频',
+          text: String.raw`
+            <p><strong>统一弧微分（5.4 S16–24）</strong>：$ds=\sqrt{(dx)^2+(dy)^2}$，由此直接导出三大坐标系弧长公式：</p>
+            <ul>
+              <li><strong>直角坐标</strong>：$s=\displaystyle\int_a^b\sqrt{1+[f'(x)]^2}dx$ 或 $s=\displaystyle\int_c^d\sqrt{1+[g'(y)]^2}dy$；</li>
+              <li><strong>参数方程</strong>：$s=\displaystyle\int_\alpha^\beta\sqrt{[\varphi'(t)]^2+[\psi'(t)]^2}dt$；</li>
+              <li><strong>极坐标</strong>：$s=\displaystyle\int_\alpha^\beta\sqrt{\rho^2(\theta)+[\rho'(\theta)]^2}d\theta$。</li>
+            </ul>
+          `,
+          pitfalls: [
+            '<strong>开根号绝对值陷阱</strong>：心形线弧长 $\\sqrt{2+2\\cos\\theta}=2|\\cos\\frac{\\theta}{2}|$，必须先利用对称写成 $2\\int_0^\\pi$（在 $[0,\\pi]$ 上 $\\cos\\frac{\\theta}{2}\\ge 0$），若直接积 $[0,2\\pi]$ 漏绝对值会误得 $0$！',
+            '<strong>配完全平方防漏系数（5.4 S20 勘误）</strong>：$x=\\frac{1}{4}y^2-\\frac{1}{2}\\ln y$ 化出 $\\frac{1}{2}\\int_1^e(y+\\frac{1}{y})dy$ 时切勿漏乘前置 $\\frac{1}{2}$，正确结果为 $\\frac{e^2+1}{4}$。'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.4 S20, S22 & S24】求 ① $x=\frac{1}{4}y^2-\frac{1}{2}\ln y\ (1\le y\le e)$ 的弧长；② 摆线一拱弧长；③ 心形线 $\rho=a(1+\cos\theta)$ 全长。`,
+              a: String.raw`① $1+(x')^2=1+\frac{1}{4}(y-\frac{1}{y})^2=\frac{1}{4}(y+\frac{1}{y})^2\implies s=\frac{1}{2}\int_1^e(y+\frac{1}{y})dy=\mathbf{\dfrac{e^2+1}{4}}$。<br>② $s=\int_0^{2\pi}a\sqrt{2(1-\cos t)}dt=2a\int_0^{2\pi}\sin\frac{t}{2}dt=\mathbf{8a}$。<br>③ $L=2\int_0^\pi a\sqrt{2+2\cos\theta}d\theta=4a\int_0^\pi\cos\frac{\theta}{2}d\theta=\mathbf{8a}$。`
+            }
+          ]
+        },
+        {
+          id: 'kp-5-4-3',
+          code: '5.4.3',
+          title: '立体体积四法（切片 / 圆盘 / 垫圈 / 柱壳法）与摆线旋转体压轴',
+          level: '必考',
+          labId: 'lab-solid',
+          text: String.raw`
+            <p><strong>1. 已知截面面积切片法（5.4 S25–29）</strong>：若过 $x$ 垂直于 $x$ 轴的截面面积为 $A(x)$，则 $V=\displaystyle\int_a^b A(x)dx$。</p>
+            <p><strong>2. 圆盘法与垫圈法（Disk / Washer，5.4 S30–39）</strong>：</p>
+            <ul>
+              <li><strong>圆盘法</strong>：绕 $x$ 轴 $V=\pi\int_a^b[f(x)]^2dx$；绕水平线 $y=c$ 时半径 $R(x)=|f(x)-c|$；绕 $y$ 轴 $V=\pi\int_c^d[g(y)]^2dy$；</li>
+              <li><strong>垫圈法（有空心）</strong>：$V=\pi\displaystyle\int_a^b\big([R(x)]^2-[r(x)]^2\big)dx$（<strong>外半径平方减内半径平方！</strong>）。</li>
+            </ul>
+            <p><strong>3. 柱壳法（Cylindrical Shell，5.4 S43–44 重点！）</strong>：由 $y=f(x)\ge 0,\ x\in[a,b]\ (a\ge 0)$ 绕 $y$ 轴旋转，取同轴薄圆筒微元（周长 $2\pi x$、高 $f(x)$、厚 $dx$）：</p>
+            $$dV = 2\pi x f(x)dx \implies V_y = 2\pi\int_a^b x f(x)dx$$
+          `,
+          pitfalls: [
+            '<strong>垫圈法头号低级错</strong>：截面圆环面积是 $\\pi(R^2-r^2)$，<strong>绝不是 $\\pi(R-r)^2$</strong>！',
+            '<strong>摆线绕 $y$ 轴上下限陷阱（5.4 S41）</strong>：用垫圈法拆成右支 $x_2(y)$ 与左支 $x_1(y)$ 时，$y:0\\to 2a$ 对右支对应 <strong>$t:2\\pi\\to\\pi$</strong>、对左支对应 $t:0\\to\\pi$！改用<strong>柱壳法 $V_y=2\\pi\\int_0^{2\\pi a}xy\\,dx$</strong> 一行即可免拆支！',
+            '<strong>免考范围提醒</strong>：旋转体侧面积（$2\\pi\\int y\\,ds$）与物理应用（做功、水压、引力）本手册对应大纲均未纳入，聚焦上述几何四法即可。'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.4 S28, S38 & S40–44 压轴】求 ① 半径 3 圆柱被 $45^\circ$ 平面切出楔形体体积；② $y=x^2+1$ 与 $y=-x+3$ 绕 $x$ 轴旋转体积；③ 摆线一拱绕 $x$ 轴体积 $V_x$ 及绕 $y$ 轴体积 $V_y$。`,
+              a: String.raw`① 截面为高 $x$、宽 $2\sqrt{9-x^2}$ 矩形，$V=\int_0^3 2x\sqrt{9-x^2}dx=\mathbf{18}$。<br>② 交点 $x=-2,1$，$V=\pi\int_{-2}^1[(-x+3)^2-(x^2+1)^2]dx=\pi\int_{-2}^1(8-6x-x^2-x^4)dx=\mathbf{\dfrac{117\pi}{5}}$。<br>③ $V_x=\pi\int_0^{2\pi}a^3(1-\cos t)^3dt=32\pi a^3\int_0^{\pi/2}\sin^6 u\,du=\mathbf{5\pi^2 a^3}$；绕 $y$ 轴用柱壳法 $V_y=2\pi\int_0^{2\pi}a(t-\sin t)\cdot a^2(1-\cos t)^2dt=\mathbf{6\pi^3 a^3}$（垫圈法化为 $-\pi a^3\int_0^{2\pi}(t-\sin t)^2\sin t\,dt$ 令 $u=t-\pi$ 偶倍奇零亦得 $6\pi^3 a^3$）。`
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'sec-5-5',
+      code: '5.5',
+      title: '5.5 反常积分 (Improper Integrals)',
+      points: [
+        {
+          id: 'kp-5-5-1',
+          code: '5.5.1',
+          title: '无穷限与无界函数反常积分拆分、双 p-准则、混合型与 Gamma 函数',
+          level: '必考',
+          text: String.raw`
+            <p><strong>1. 无穷限反常积分（5.5 S3–9）</strong>：$\int_a^{+\infty}f=\lim_{b\to+\infty}\int_a^b f$，$\int_{-\infty}^b f=\lim_{a\to-\infty}\int_a^b f$；<strong>双侧无穷必须任选有限点 $c$ 拆为 $\int_{-\infty}^c+\int_c^{+\infty}$ 各自独立取极限，两者同时收敛才收敛！</strong></p>
+            <p><strong>2. 无界函数反常积分 / 瑕积分（5.5 S10–16）</strong>：端点瑕点用单侧极限 $\lim_{\varepsilon\to 0^+}\int_{a+\varepsilon}^b f$ 或 $\lim_{\varepsilon\to 0^+}\int_a^{b-\varepsilon}f$；<strong>内部瑕点 $c\in(a,b)$ 必须拆为 $\int_a^c+\int_c^b$，当且仅当两段同时收敛时原积分收敛！</strong></p>
+            <p><strong>3. 双 $p$-积分敛散速判准则（5.5 S8 & S16，必背！）</strong>：</p>
+            $$\int_1^{+\infty}\frac{dx}{x^p}\begin{cases}=\dfrac{1}{p-1}\ (\text{收敛}),&p>1\\\text{发散},&p\le 1\end{cases} \qquad\qquad \int_a^b\frac{dx}{(x-a)^p}\ (p>0)\begin{cases}=\dfrac{(b-a)^{1-p}}{1-p}\ (\text{收敛}),&0&lt;p&lt;1\\\text{发散},&p\ge 1\end{cases}$$
+            <p><strong>4. 混合型反常积分（5.5 S17）</strong>：同时含瑕点与无穷限时，在中间任选有限点拆成“瑕积分 + 无穷限”分别计算。</p>
+            <p><strong>5. Gamma 函数（5.5 S18–19，必背！）</strong>：定义 $\Gamma(\alpha)=\displaystyle\int_0^{+\infty}x^{\alpha-1}e^{-x}dx\ (\alpha>0)$，分部积分得递推 $\Gamma(\alpha+1)=\alpha\Gamma(\alpha)$，配合 $\Gamma(1)=1$ 有：</p>
+            $$\Gamma(n+1) = \int_0^{+\infty}x^n e^{-x}dx = n! \qquad (n\in\mathbb{N}_+)$$
+          `,
+          pitfalls: [
+            '<strong>双侧/内瑕点拆分铁律</strong>：绝不能用对称极限 $\\lim_{R\\to+\\infty}\\int_{-R}^R$ 代替 $\\int_{-\\infty}^{+\\infty}$，也绝不能跳过内瑕点直接套 N-L 公式（如 $\\int_{-1}^1\\frac{dx}{x^2}$ 发散而非 $-2$）。',
+            '<strong>反常分部边界必写极限（5.5 S18）</strong>：推 $\\Gamma(\\alpha+1)=\\alpha\\Gamma(\\alpha)$ 时边界项写为 $[-x^\\alpha e^{-x}]_0^{+\\infty}=\\lim_{x\\to+\\infty}(-x^\\alpha e^{-x})-0=0$。',
+            '<strong>方向勿混</strong>：无穷限要求 $p>1$ 收敛（衰减够快），瑕积分要求 $0&lt;p&lt;1$ 收敛（发散够慢），$p=1$ 两类都发散！'
+          ],
+          examples: [
+            {
+              q: String.raw`【5.5 S9, S13-14, S17 & S19】计算或判敛散：① $\int_{-\infty}^{+\infty}\frac{dx}{1+x^2}$；② $\int_0^3\frac{dx}{(x-1)^{2/3}}$；③ $\int_1^{+\infty}\frac{dx}{x\sqrt{x-1}}$；④ $\int_0^{+\infty}x^4 e^{-x}dx$。`,
+              a: String.raw`① 拆于 $0$ 得 $\left.\arctan x\right|_{-\infty}^0+\left.\arctan x\right|_0^{+\infty}=\frac{\pi}{2}+\frac{\pi}{2}=\mathbf{\pi}$。<br>② 内瑕点 $x=1$，拆为 $\int_0^1+\int_1^3=3+3\sqrt[3]{2}$（均收敛）。<br>③ 混合型拆于 $x=2$，令 $t=\sqrt{x-1}$ 得原函数 $2\arctan\sqrt{x-1}$，两段各为 $\frac{\pi}{2}$，总和 $=\mathbf{\pi}$。<br>④ 直接套 $\Gamma(5)=4!=\mathbf{24}$。`
             }
           ]
         }

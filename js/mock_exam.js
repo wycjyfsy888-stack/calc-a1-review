@@ -1,4 +1,4 @@
-// 100 分随机模拟卷组卷 + 智能自动判分 + 持久化错题本引擎（54 题库 · 一键跳回原考点）
+// 100 分随机模拟卷组卷 + 智能自动判分 + 持久化错题本引擎（60 题库 · 一键跳回原考点）
 window.MockExamEngine = (function () {
   const STORE_WRONG = 'calca1_wrong_book_v1';
   let wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_WRONG) || '[]'));
@@ -263,7 +263,7 @@ window.MockExamEngine = (function () {
           ${modeBtns.map(b => `<button class="tool-btn ${currentMode===b.m?'active':''}" data-mmode="${b.m}">${b.label}</button>`).join('')}
           ${wrongSet.size ? `<button class="tool-btn" id="mock-clear-wrong" style="color:#e11d48;border-color:#fecdd3">🗑 清空错题本</button>` : ''}
         </div>
-        <div class="mock-meta-tip">题库共 <strong>54 题</strong>（18 单选 + 18 填空 + 18 综合计算与证明，覆盖微积分上册全部核心母题与高频易错题）。每道题右上角均可<strong>一键跳回原考点精讲与动态动画</strong>！</div>
+        <div class="mock-meta-tip">题库共 <strong>60 题</strong>（20 单选 + 20 填空 + 20 综合计算与证明，覆盖微积分上册 CH1–CH5 全部核心母题与高频易错题）。每道题右上角均可<strong>一键跳回原考点精讲与动态动画</strong>！</div>
         ${bodyHtml}
       </div>
     `;
